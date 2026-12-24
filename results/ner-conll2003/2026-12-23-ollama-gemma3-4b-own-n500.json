@@ -1,0 +1,75 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "ollama:gemma3:4b",
+ "route": "own GPU",
+ "served_host": "NVIDIA RTX 2070 8 GB (ollama, Q4 quantised)",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.4314,
+ "ci95": [
+  0.367,
+  0.503
+ ],
+ "n_items": 500,
+ "n_runs": 1,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.0,
+ "cost_kind": "list $0 (own GPU; electricity not measured)",
+ "note": "1 replies unparseable (scored as misses, not retried); one run on our own 8 GB card, concurrency 1; served through our own OpenAI-compatible proxy",
+ "source": "pack scorer output",
+ "ci_method": "percentile bootstrap, 2000 resamples of whole documents (cluster), seed 20261121",
+ "n_documents": 185,
+ "n_gold_entities": 872,
+ "precision": 0.3272,
+ "precision_ci95": [
+  0.2665,
+  0.4025
+ ],
+ "recall": 0.633,
+ "recall_ci95": [
+  0.5798,
+  0.6849
+ ],
+ "counts": {
+  "tp": 552,
+  "fp": 1135,
+  "fn": 320
+ },
+ "by_type": {
+  "PER": {
+   "tp": 182,
+   "fp": 62,
+   "fn": 86,
+   "f1": 0.7109
+  },
+  "ORG": {
+   "tp": 130,
+   "fp": 55,
+   "fn": 111,
+   "f1": 0.6103
+  },
+  "LOC": {
+   "tp": 188,
+   "fp": 60,
+   "fn": 64,
+   "f1": 0.752
+  },
+  "MISC": {
+   "tp": 52,
+   "fp": 872,
+   "fn": 59,
+   "f1": 0.1005
+  }
+ },
+ "calls": 50,
+ "calls_failed": 0,
+ "batches_unparsed": 1,
+ "unmapped_predictions": 47,
+ "prompt_sha256": "9a0b324ef6828ebb48473ba0852239ba36fa7121e94688f147251ab50d35a04c",
+ "batch_size": 10,
+ "max_tokens": 4096,
+ "latency_ms_p50_per_call": 10574
+}

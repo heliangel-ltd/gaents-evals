@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "gaents/nemotron-super",
+ "route": "api.gaents.com",
+ "served_host": "gateway (upstream not recorded)",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.9179,
+ "ci95": [
+  0.888,
+  0.941
+ ],
+ "n_items": 500,
+ "n_runs": 1,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.5116,
+ "cost_kind": "charged by the gateway (X-Price-Charged-Usd)",
+ "note": "max_tokens 16384",
+ "source": "summary row",
+ "latency_ms_p50_per_call": 28936
+}

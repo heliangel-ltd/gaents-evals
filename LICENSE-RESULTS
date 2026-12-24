@@ -1,0 +1,9 @@
+The result files under results/ (results/rows.jsonl, results/index.json and results/<task>/*.json)
+are Copyright (c) 2026 HELIANGEL LTD and are licensed under the Creative Commons Attribution 4.0
+International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode
+
+You may share and adapt them for any purpose, provided you give appropriate credit
+("HELIANGEL LTD, gaents-evals"), link to the licence, and indicate if changes were made.
+
+This licence covers our result rows only. Task data keeps its own source licence (see each pack's README);
+the code is under the MIT licence in LICENSE.

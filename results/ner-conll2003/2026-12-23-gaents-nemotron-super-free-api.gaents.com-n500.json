@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "gaents/nemotron-super-free",
+ "route": "api.gaents.com",
+ "served_host": "OpenRouter free tier, NVIDIA build API on failover",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.7685,
+ "ci95": [
+  0.6966,
+  0.8261
+ ],
+ "n_items": 500,
+ "n_runs": 1,
+ "complete": false,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.0,
+ "cost_kind": "charged by the gateway (X-Price-Charged-Usd)",
+ "note": "13 calls failed; max_tokens 16384",
+ "source": "summary row",
+ "latency_ms_p50_per_call": 84824
+}

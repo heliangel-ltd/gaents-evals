@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "nvidia/nemotron-3-ultra-550b-a55b",
+ "route": "openrouter.ai",
+ "served_host": "kt/nvfp4",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.9044,
+ "ci95": [
+  0.8759,
+  0.927
+ ],
+ "n_items": 500,
+ "n_runs": 2,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.49899,
+ "cost_kind": "charged by OpenRouter (usage.cost)",
+ "note": "2 runs of the same 500 sentences pooled; max_tokens 16384; reasoning effort high",
+ "source": "summary row",
+ "latency_ms_p50_per_call": 12850
+}

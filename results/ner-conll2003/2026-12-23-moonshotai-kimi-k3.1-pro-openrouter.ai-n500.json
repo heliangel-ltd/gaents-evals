@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "moonshotai/kimi-k3.1-pro",
+ "route": "openrouter.ai",
+ "served_host": "deepinfra/bf16",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.9272,
+ "ci95": [
+  0.9019,
+  0.9494
+ ],
+ "n_items": 500,
+ "n_runs": 2,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 2.90849,
+ "cost_kind": "charged by OpenRouter (usage.cost)",
+ "note": "2 runs of the same 500 sentences pooled; max_tokens 16384; reasoning effort max",
+ "source": "summary row",
+ "latency_ms_p50_per_call": 27190
+}

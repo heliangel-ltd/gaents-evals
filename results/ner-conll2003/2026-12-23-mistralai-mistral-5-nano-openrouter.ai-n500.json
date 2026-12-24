@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "mistralai/mistral-5-nano",
+ "route": "openrouter.ai",
+ "served_host": "mistral/zdr",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.907,
+ "ci95": [
+  0.8832,
+  0.9277
+ ],
+ "n_items": 500,
+ "n_runs": 2,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.07226,
+ "cost_kind": "charged by OpenRouter (usage.cost)",
+ "note": "2 runs of the same 500 sentences pooled; max_tokens 16384; reasoning effort high",
+ "source": "summary row",
+ "latency_ms_p50_per_call": 14060
+}

@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-22",
+ "arm": "gaents/claude-haiku",
+ "route": "api.gaents.com",
+ "served_host": "gateway (upstream not recorded)",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.9258,
+ "ci95": [
+  0.9064,
+  0.9433
+ ],
+ "n_items": 500,
+ "n_runs": 1,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.0526,
+ "cost_kind": "charged by the gateway (X-Price-Charged-Usd)",
+ "note": null,
+ "source": "summary row",
+ "latency_ms_p50_per_call": 4296
+}

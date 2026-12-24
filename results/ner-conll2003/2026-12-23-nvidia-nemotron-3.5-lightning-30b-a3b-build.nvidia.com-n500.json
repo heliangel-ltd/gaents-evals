@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "route": "build.nvidia.com (free tier)",
+ "served_host": "NVIDIA",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.5415,
+ "ci95": [
+  0.4609,
+  0.623
+ ],
+ "n_items": 500,
+ "n_runs": 2,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.0,
+ "cost_kind": "free tier ($0)",
+ "note": "2 runs of the same 500 sentences pooled; max_tokens 16384",
+ "source": "summary row",
+ "latency_ms_p50_per_call": 235300
+}

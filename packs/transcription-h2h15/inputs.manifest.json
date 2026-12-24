@@ -1,0 +1,10 @@
+{
+ "task": "transcription-h2h15",
+ "manifest_url": "https://gaents.com/static/testdata/transcriber-h2h-2026-11-18/manifest.json",
+ "manifest_sha256": "9921e587ed39970e61ee582c5f5570160cee0161ea327fcfb4d8551f0ca2402a",
+ "about": "Public test set: public-domain, synthetic (Kokoro TTS) and CC-BY 4.0 (Multilingual LibriSpeech) audio with references. Re-run any transcriber on it and score with Whisper's normalisers + jiwer.",
+ "clips": 15,
+ "clusters": 7,
+ "audio_seconds": 790.8,
+ "answer_key": "references: our own scripts (TTS clips, exact by construction), the public-domain text of Shakespeare's Sonnet 130 (LibriVox readers, trimmed to the poem), and MLS's own transcripts (non-English)."
+}

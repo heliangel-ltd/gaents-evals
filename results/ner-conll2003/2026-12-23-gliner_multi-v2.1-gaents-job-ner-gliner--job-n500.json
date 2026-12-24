@@ -1,0 +1,75 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "gliner_multi-v2.1 (gaents job ner-gliner)",
+ "route": "job worker run directly",
+ "served_host": "CPU",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.6777,
+ "ci95": [
+  0.632,
+  0.7234
+ ],
+ "n_items": 500,
+ "n_runs": 1,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.001459,
+ "cost_kind": "modelled from CPU time (not charged)",
+ "note": "specialist NER model, zero-shot labels person/organization/location/miscellaneous, 20 sentences per call; run with the job's worker code, not through the gateway",
+ "source": "pack scorer output",
+ "ci_method": "percentile bootstrap, 2000 resamples of whole documents (cluster), seed 20261121",
+ "n_documents": 185,
+ "n_gold_entities": 872,
+ "precision": 0.7969,
+ "precision_ci95": [
+  0.7411,
+  0.8464
+ ],
+ "recall": 0.5894,
+ "recall_ci95": [
+  0.5404,
+  0.6386
+ ],
+ "counts": {
+  "tp": 514,
+  "fp": 131,
+  "fn": 358
+ },
+ "by_type": {
+  "PER": {
+   "tp": 231,
+   "fp": 20,
+   "fn": 37,
+   "f1": 0.8902
+  },
+  "ORG": {
+   "tp": 172,
+   "fp": 59,
+   "fn": 69,
+   "f1": 0.7288
+  },
+  "LOC": {
+   "tp": 111,
+   "fp": 47,
+   "fn": 141,
+   "f1": 0.5415
+  },
+  "MISC": {
+   "tp": 0,
+   "fp": 4,
+   "fn": 111,
+   "f1": 0.0
+  }
+ },
+ "calls": 25,
+ "calls_failed": 0,
+ "batches_unparsed": 0,
+ "unmapped_predictions": 1,
+ "prompt_sha256": "5b99d34a4c06b2e3958f21054e55bca57a312c4b69115f670aa8d920734c46e1",
+ "batch_size": 20,
+ "max_tokens": null,
+ "latency_ms_p50_per_call": 1678
+}

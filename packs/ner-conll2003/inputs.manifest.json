@@ -1,0 +1,44 @@
+{
+ "task": "ner-conll2003",
+ "split": "CoNLL-2003 English test (eng.testb)",
+ "population": {
+  "sentences": 3453,
+  "documents": 231,
+  "gold_entities": 5648
+ },
+ "sample": {
+  "n": 500,
+  "seed": 20261121,
+  "method": "random.Random(seed).sample(range(3453), n), sorted (Python 3)",
+  "documents": 185,
+  "gold_entities": 872,
+  "sentences_without_entities": 105
+ },
+ "sources": {
+  "eng.testb": {
+   "url": "https://raw.githubusercontent.com/synalp/NER/c0ea07c81ec3512b5047dcd804b0ac2b10a3bdfc/corpus/CoNLL-2003/eng.testb",
+   "sha256": "0632f32c090ef31c223135b7fee3187a7cf8e65c4015c7866bb7783428cdd9a6",
+   "role": "primary"
+  },
+  "hf_test.json": {
+   "url": "https://huggingface.co/datasets/tner/conll2003/resolve/b18612dee0007b1f7129731dbf2f5f2ed4039ad3/dataset/test.json",
+   "sha256": "543d6ca831ff823113839b26408666baf55a4ae8a4964afafd1b1e4f40a66dc2",
+   "role": "cross-check"
+  },
+  "hf_label.json": {
+   "url": "https://huggingface.co/datasets/tner/conll2003/resolve/b18612dee0007b1f7129731dbf2f5f2ed4039ad3/dataset/label.json",
+   "sha256": "b83e3bdcbd457065a263bc5fc14d524d80dfb0c95442261a01dccd5cac5ac235",
+   "role": "cross-check"
+  }
+ },
+ "cross_check_hf": {
+  "primary_sentences": 3453,
+  "hf_sentences": 3453,
+  "tokens_identical": 3444,
+  "gold_identical_where_tokens_identical": 3444
+ },
+ "answer_key": "CoNLL-2003 gold annotations (human; Tjong Kim Sang & De Meulder 2003, https://aclanthology.org/W03-0419/). Known to contain label errors: CleanCoNLL (Rücker & Akbik 2023, https://aclanthology.org/2023.emnlp-main.533/) relabelled ~7% of all CoNLL-2003 labels.",
+ "licence": "Hugging Face card for tner/conll2003 and eriktks/conll2003: licence 'other'. The text is Reuters newswire (Reuters Corpus RCV1, distributed by NIST under a research agreement); the annotations come from the shared task. Exact redistribution terms not verified 2026-11-21 (the shared-task page clips.uantwerpen.be/conll2003/ner/ returned 404). This repo therefore ships neither the sentences nor the gold annotations: prepare.py downloads the pinned public copies and builds the sample on your machine.",
+ "inputs_file": "inputs.jsonl (built locally by prepare.py; not shipped)",
+ "inputs_sha256": "91a66cbcacfab66fb6e8fa8735ecbc729267d8c6012fd7a4265c5255a984f35a"
+}

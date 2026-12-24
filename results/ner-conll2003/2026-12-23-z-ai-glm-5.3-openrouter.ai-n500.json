@@ -1,0 +1,24 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-23",
+ "arm": "z-ai/glm-5.3",
+ "route": "openrouter.ai",
+ "served_host": "nex-agi/fp8",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.7473,
+ "ci95": [
+  0.69,
+  0.797
+ ],
+ "n_items": 500,
+ "n_runs": 2,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 1.2638,
+ "cost_kind": "charged by OpenRouter (usage.cost)",
+ "note": "2 runs of the same 500 sentences pooled; max_tokens 16384; reasoning effort max",
+ "source": "summary row",
+ "latency_ms_p50_per_call": 66200
+}

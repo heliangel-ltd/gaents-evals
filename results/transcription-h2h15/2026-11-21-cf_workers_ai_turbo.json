@@ -1,0 +1,95 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "transcription-h2h15",
+ "date": "2026-11-21",
+ "arm": "cf_workers_ai_turbo",
+ "route": "Cloudflare Workers AI",
+ "served_host": "Cloudflare",
+ "metric": "pooled_wer",
+ "higher_is_better": false,
+ "score": 0.079,
+ "ci95": [
+  0.0216,
+  0.1597
+ ],
+ "n_items": 15,
+ "n_runs": 1,
+ "complete": true,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.4394,
+ "cost_kind": "list price (free tier, $0 cash)",
+ "note": "measured outside the gaents gateway, scored with this scorer",
+ "source": "measured rows re-scored",
+ "label": "Cloudflare Workers AI @cf/openai/whisper-large-v3-turbo, default decode",
+ "ci_method": "percentile bootstrap, 2000 resamples of whole clusters (7 source scripts/poems/speakers), seed 20261121",
+ "n_clusters": 7,
+ "ref_words": 2000,
+ "wer_en": 0.0885,
+ "wer_non_en": 0.0343,
+ "cost_usd_total": 0.006591,
+ "cost_per_audio_min_usd": 0.0005,
+ "cost_per_correct_usd": 3.58e-06,
+ "correct_unit": "correctly transcribed reference word",
+ "per_clip": {
+  "clean_tts_a": {
+   "errors": 63,
+   "ref_words": 159
+  },
+  "clean_tts_b": {
+   "errors": 0,
+   "ref_words": 147
+  },
+  "clean_tech_names": {
+   "errors": 41,
+   "ref_words": 135
+  },
+  "reader_sonnet_db": {
+   "errors": 4,
+   "ref_words": 124
+  },
+  "reader_sonnet_gw": {
+   "errors": 2,
+   "ref_words": 124
+  },
+  "reader_sonnet_jtm": {
+   "errors": 6,
+   "ref_words": 124
+  },
+  "reader_sonnet_ks": {
+   "errors": 2,
+   "ref_words": 124
+  },
+  "reader_sonnet_mac": {
+   "errors": 3,
+   "ref_words": 124
+  },
+  "noisy_pink_0db": {
+   "errors": 19,
+   "ref_words": 159
+  },
+  "noisy_music_10db": {
+   "errors": 0,
+   "ref_words": 147
+  },
+  "noisy_phone": {
+   "errors": 0,
+   "ref_words": 159
+  },
+  "noisy_reader_pink_5db": {
+   "errors": 6,
+   "ref_words": 124
+  },
+  "nonen_de": {
+   "errors": 6,
+   "ref_words": 90
+  },
+  "nonen_fr": {
+   "errors": 3,
+   "ref_words": 147
+  },
+  "nonen_es": {
+   "errors": 3,
+   "ref_words": 113
+  }
+ }
+}

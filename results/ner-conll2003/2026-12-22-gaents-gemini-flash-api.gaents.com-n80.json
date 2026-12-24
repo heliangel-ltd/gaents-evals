@@ -1,0 +1,85 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-12-22",
+ "arm": "gaents/gemini-flash",
+ "route": "api.gaents.com",
+ "served_host": "gateway (upstream not recorded)",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.8732,
+ "ci95": [
+  0.8089,
+  0.9268
+ ],
+ "n_items": 80,
+ "n_runs": 1,
+ "complete": false,
+ "partial": true,
+ "cost_per_1k_items_usd": 4.845337,
+ "cost_kind": "charged by the gateway (X-Price-Charged-Usd)",
+ "note": "first 80 of the 500 sentences (not a random subset)",
+ "source": "pack scorer output",
+ "ci_method": "percentile bootstrap, 2000 resamples of whole documents (cluster), seed 20261121",
+ "n_documents": 25,
+ "n_gold_entities": 177,
+ "precision": 0.8708,
+ "precision_ci95": [
+  0.8011,
+  0.9253
+ ],
+ "recall": 0.8757,
+ "recall_ci95": [
+  0.8158,
+  0.9296
+ ],
+ "counts": {
+  "tp": 155,
+  "fp": 23,
+  "fn": 22
+ },
+ "by_type": {
+  "PER": {
+   "tp": 79,
+   "fp": 0,
+   "fn": 0,
+   "f1": 1.0
+  },
+  "ORG": {
+   "tp": 32,
+   "fp": 21,
+   "fn": 2,
+   "f1": 0.7356
+  },
+  "LOC": {
+   "tp": 37,
+   "fp": 0,
+   "fn": 20,
+   "f1": 0.7872
+  },
+  "MISC": {
+   "tp": 7,
+   "fp": 2,
+   "fn": 0,
+   "f1": 0.875
+  }
+ },
+ "calls": 8,
+ "calls_failed": 0,
+ "batches_unparsed": 0,
+ "unmapped_predictions": 0,
+ "prompt_sha256": "9a0b324ef6828ebb48473ba0852239ba36fa7121e94688f147251ab50d35a04c",
+ "batch_size": 10,
+ "max_tokens": 4096,
+ "latency_ms_p50_per_call": 7492,
+ "proofs": [
+  "777bbbdd4d334299aee01723e01999da",
+  "9762fb0eee2430f24654dc17c74ffb67",
+  "b3cabaa0535425eaf436fa7dfc5abacf",
+  "284dab33d4c10250c9f5dbf10d0ac392",
+  "fd8ff67e5b2ad5beaf8d30cd726c7a2e",
+  "020717090be2db00b721cd97b78cc48d",
+  "507b1de8b5534e0a998275c56e48f9aa",
+  "cc40250d85232b26bc5867f60c969a50"
+ ]
+}

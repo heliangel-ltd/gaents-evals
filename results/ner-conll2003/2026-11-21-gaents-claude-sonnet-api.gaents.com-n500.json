@@ -1,0 +1,103 @@
+{
+ "schema": "gaents-evals-result/1",
+ "task": "ner-conll2003",
+ "date": "2026-11-21",
+ "arm": "gaents/claude-sonnet",
+ "route": "api.gaents.com",
+ "served_host": "gateway (upstream not recorded)",
+ "metric": "entity_f1_micro",
+ "higher_is_better": true,
+ "score": 0.5067,
+ "ci95": [
+  0.3809,
+  0.6098
+ ],
+ "n_items": 500,
+ "n_runs": 1,
+ "complete": false,
+ "partial": false,
+ "cost_per_1k_items_usd": 0.173698,
+ "cost_kind": "charged by the gateway (X-Price-Charged-Usd)",
+ "note": "35 of 50 calls failed (scored as misses)",
+ "source": "pack scorer output",
+ "ci_method": "percentile bootstrap, 2000 resamples of whole documents (cluster), seed 20261121",
+ "n_documents": 185,
+ "n_gold_entities": 872,
+ "precision": 0.9268,
+ "precision_ci95": [
+  0.8832,
+  0.9604
+ ],
+ "recall": 0.3486,
+ "recall_ci95": [
+  0.2403,
+  0.4513
+ ],
+ "counts": {
+  "tp": 304,
+  "fp": 24,
+  "fn": 568
+ },
+ "by_type": {
+  "PER": {
+   "tp": 123,
+   "fp": 0,
+   "fn": 145,
+   "f1": 0.6292
+  },
+  "ORG": {
+   "tp": 75,
+   "fp": 12,
+   "fn": 166,
+   "f1": 0.4573
+  },
+  "LOC": {
+   "tp": 76,
+   "fp": 0,
+   "fn": 176,
+   "f1": 0.4634
+  },
+  "MISC": {
+   "tp": 30,
+   "fp": 12,
+   "fn": 81,
+   "f1": 0.3922
+  }
+ },
+ "calls": 50,
+ "calls_failed": 35,
+ "batches_unparsed": 0,
+ "unmapped_predictions": 0,
+ "prompt_sha256": "9a0b324ef6828ebb48473ba0852239ba36fa7121e94688f147251ab50d35a04c",
+ "batch_size": 10,
+ "max_tokens": 4096,
+ "delivered_only": {
+  "n_sentences": 150,
+  "score": 0.9383,
+  "precision": 0.9268,
+  "recall": 0.95,
+  "counts": {
+   "tp": 304,
+   "fp": 24,
+   "fn": 16
+  },
+  "note": "sentences whose call failed are dropped; NOT a random subset, not comparable"
+ },
+ "proofs": [
+  "35e41eb59c43d766dcdec0fcacbcb29a",
+  "d246ed30c0f88a66cc2f4f3bc3f539f0",
+  "752ad9fba568997312f1273834f4a241",
+  "661d815f3e4548da51c58ecd6a77b216",
+  "a7119c2fd6865d7d07940916678118c6",
+  "ddcd0e4c4188af3f5a6d36ef7d71c8a3",
+  "8516622d523d04b4fcb4d5c4b1c34113",
+  "8d243b068c1a55a61e8214ab27d7078b",
+  "7c0cdadb3322f3bf31ba81d1214f0733",
+  "a9a50431cb5d044cfddd45c72ead5653",
+  "3c4e303050e644ef4d338c6e754b04aa",
+  "04cf11497ae7c4ffb09d7577d5a0190e",
+  "bed01309bf41390b284c5fac952f97c7",
+  "8b80c8f504a531b34da4eebe3baa97b9",
+  "b4510168a7914c051259c7ca7598727b"
+ ]
+}

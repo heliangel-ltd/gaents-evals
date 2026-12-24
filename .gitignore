@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# your own runs: raw call logs, spend log, locally built inputs
+runs/
+packs/ner-conll2003/inputs.jsonl
