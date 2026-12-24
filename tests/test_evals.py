@@ -1,10 +1,12 @@
 """Offline tests: scorers on synthetic items, the bootstrap, the base-URL handling, the cost reading, and the result index.
 No network, no keys."""
 import importlib.util
+import io
 import json
 import pathlib
 import re
 import sys
+import types
 
 import pytest
 
@@ -26,6 +28,7 @@ ner_data = load("data", "packs/ner-conll2003/data.py")
 ner_run = load("ner_run", "packs/ner-conll2003/run.py")
 ner_paired = load("ner_paired", "packs/ner-conll2003/paired.py")
 tr_paired = load("tr_paired", "packs/transcription-h2h15/paired.py")
+tr_scorer = load("tr_scorer", "packs/transcription-h2h15/scorer.py")
 
 
 # --- common ---------------------------------------------------------------------------------------------------------
@@ -62,6 +65,25 @@ def test_reported_cost():
     assert common.reported_cost({}, {"usage": {"prompt_tokens": 3}}) == (None, None)
 
 
+@pytest.mark.parametrize("bad", ["free", "nan", "inf", "-1", "", "\u00b2"])
+def test_a_cost_that_is_not_a_number_is_not_reported(bad):
+    assert common.reported_cost({"X-Price-Charged-Usd": bad}, {}) == (None, None)
+    assert common.reported_cost({"X-Price-Charged-Usd": bad}, {"usage": {"cost": 0.5}})[0] == 0.5
+    assert common.reported_cost({}, {"usage": {"cost": float("nan")}}) == (None, None)
+
+
+@pytest.mark.parametrize("header,wait", [("1.2.3", 2), ("\u00b2", 2), ("-5", 2), (None, 2), ("0", 0), ("0.5", 0.5), ("999", 60)])
+def test_retry_after(tmp_path, monkeypatch, header, wait):
+    monkeypatch.setenv("GAENTS_EVALS_RUNS", str(tmp_path))
+    answers = [(503, {"Retry-After": header} if header else {}, {}, 1), (200, {"X-Price-Charged-Usd": "oops"}, {}, 1)]
+    monkeypatch.setattr(common, "_post", lambda *a: answers.pop(0))
+    slept = []
+    monkeypatch.setattr(common.time, "sleep", slept.append)
+    assert common.call_chat("k", "t", "m", [], 5)["status"] == 200
+    assert slept == [wait]
+    assert len((tmp_path / "spend.jsonl").read_text().splitlines()) == 2        # every call is logged, whatever its headers say
+
+
 def test_spend_log(tmp_path, monkeypatch):
     monkeypatch.setenv("GAENTS_EVALS_RUNS", str(tmp_path))
     assert common.spent_usd() == 0.0
@@ -77,6 +99,36 @@ def test_bootstrap_is_deterministic():
     assert common.cluster_bootstrap(clusters, stat) == common.cluster_bootstrap(clusters, stat)
     lo, hi = common.cluster_bootstrap(clusters, stat)
     assert lo <= stat(clusters) <= hi
+
+
+def test_max_usd_is_per_run(tmp_path, monkeypatch, capsys):
+    """Past spend in the log does not use up a new run's cap; the run's own cost does."""
+    monkeypatch.setenv("GAENTS_EVALS_RUNS", str(tmp_path))
+    monkeypatch.setenv("GAENTS_API_KEY", "not-a-real-key")
+    common._log({"task": ner_run.TASK, "cost_usd": 50})
+    rows = [{"idx": i, "doc": i, "tokens": ["Bonn"], "gold": [[0, 1, "LOC"]]} for i in range(4)]
+    monkeypatch.setattr(ner_run.data, "load_all", lambda: rows)
+    monkeypatch.setattr(ner_run.data, "ensure_inputs", lambda: [ner_run.data.input_row(r) for r in rows])
+    monkeypatch.setattr(ner_run.scorer, "RESULTS", ROOT / "runs" / "never-written")
+    seen = {}
+    monkeypatch.setattr(ner_run.scorer, "score", lambda raw: seen.update(ner_run.scorer.score_rows(
+        [json.loads(l) for l in raw.read_text().splitlines()])) or {**seen, "result_file": None})
+
+    def post(*a):
+        return 200, {"X-Price-Charged-Usd": "0.4"}, {"choices": [{"message": {"content": '{"1": [["Bonn", "LOC"]]}'}}]}, 1
+    monkeypatch.setattr(common, "_post", post)
+    monkeypatch.setattr(sys, "argv", ["run.py", "--model", "m", "--batch", "1", "--workers", "1", "--max-usd", "0.8"])
+    ner_run.main()
+    assert (seen["calls"], seen["calls_failed"], seen["cost_usd"]) == (4, 2, 0.8)       # 2 calls made, then the cap
+
+
+@pytest.mark.parametrize("flag", ["--n", "--batch", "--workers", "--max-tokens"])
+@pytest.mark.parametrize("value", ["0", "-5", "x", "1.5"])
+def test_counts_must_be_positive(monkeypatch, capsys, flag, value):
+    monkeypatch.setattr(sys, "argv", ["run.py", "--model", "m", f"{flag}={value}"])
+    with pytest.raises(SystemExit) as e:
+        ner_run.main()
+    assert e.value.code == 2 and "whole number of 1 or more" in capsys.readouterr().err
 
 
 # --- NER --------------------------------------------------------------------------------------------------------------
@@ -152,6 +204,20 @@ def test_manifest_pins_inputs():
         assert re.fullmatch(r"[0-9a-f]{64}", s["sha256"]) and s["url"].startswith("https://")
 
 
+def test_fetch_replaces_a_broken_download(tmp_path, monkeypatch):
+    monkeypatch.setattr(ner_data, "CACHE", tmp_path)
+    monkeypatch.setattr(ner_data, "SOURCES", {"f": {"url": "https://example.test/f", "sha256": ner_data.sha256(b"whole")}})
+    served = []
+    monkeypatch.setattr(ner_data.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(served.pop(0)))
+    served[:] = [b"who"]
+    with pytest.raises(SystemExit):
+        ner_data.fetch("f")
+    assert not (tmp_path / "f").exists()                    # a bad download is never cached
+    (tmp_path / "f").write_bytes(b"wh")                     # one left by an older version is fetched again
+    served[:] = [b"whole"]
+    assert ner_data.fetch("f") == b"whole" and ner_data.fetch("f") == b"whole" and not served
+
+
 def test_no_conll_data_shipped():
     tracked = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
     assert not any(p.name in ("eng.testb", "test.json") for p in tracked)
@@ -167,6 +233,30 @@ def test_transcription_paired():
     bad = {"a": {"errors": 3, "ref_words": 10}, "b": {"errors": 2, "ref_words": 10}, "c": {"errors": 1, "ref_words": 10}}
     o = tr_paired.paired({"good": good, "bad": bad}, cluster, b=200)
     assert o["best"] == "good" and o["vs"]["bad"]["diff"] == pytest.approx(4 / 30, abs=1e-4)
+
+
+def test_transcription_paired_keeps_two_runs_of_one_arm(tmp_path):
+    files = []
+    for name, arm, e in (("d-a", "a", 1), ("d-a-2", "a", 2), ("d-b", "b", 3)):
+        files.append(tmp_path / f"{name}.json")
+        files[-1].write_text(json.dumps({"arm": arm, "per_clip": {"c": {"errors": e, "ref_words": 9}}}))
+    runs = tr_paired.load_runs(files)
+    assert {k: v["c"]["errors"] for k, v in runs.items()} == {"a [d-a]": 1, "a [d-a-2]": 2, "b": 3}
+
+
+def test_cost_per_correct_word_ignores_insertions(monkeypatch):
+    """jiwer is not needed here: a stand-in returns 2 substitutions, 1 deletion and 30 insertions on every clip."""
+    monkeypatch.setattr(tr_scorer, "norm", lambda t, lang: t)
+
+    def process(ref, hyp):
+        n = len(ref.split())
+        return types.SimpleNamespace(substitutions=2, deletions=1, insertions=30, hits=n - 3)
+    monkeypatch.setitem(sys.modules, "jiwer", types.SimpleNamespace(process_words=process))
+    per = [{"id": c, **tr_scorer.score_clip(c, "x"), "cost_usd": 0.1} for c in tr_scorer.INPUTS]
+    o = tr_scorer.summarise(per, {})
+    assert o["cost_per_correct_usd"] == round(1.5 / (o["ref_words"] - 45), 8)
+    assert o["score"] == round(33 * 15 / o["ref_words"], 4)
+    assert tr_scorer.score_clip(next(iter(tr_scorer.INPUTS)), None)["hits"] == 0
 
 
 def test_transcription_inputs_have_urls_and_shas():

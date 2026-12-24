@@ -39,7 +39,9 @@ the honest answer for this set. `paired.py` gives arm-minus-best WER on the same
 
 The rows in `../../results/transcription-h2h15/` were measured on 2026-11-18/21 outside the gaents gateway (Cloudflare
 Workers AI, and a local CPU build of Whisper turbo) and scored with this scorer. `cf_workers_ai_turbo_vad_nocond` is the best
-of 3 configs tried on these same clips, so it was selected on the test set and needs a hold-out run.
+of 3 configs tried on these same clips, so it was selected on the test set and needs a hold-out run. Their
+`cost_per_correct_usd` counts reference words minus all errors, insertions included (`correct_unit` says so); the scorer now
+counts the reference words transcribed correctly.
 
 ## Files
 

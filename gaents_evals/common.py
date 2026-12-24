@@ -4,7 +4,7 @@
   - call_chat(): one POST <base>/v1/chat/completions with Authorization: Bearer <key>. Returns the reply text and the cost
     the endpoint reported: the X-Price-Charged-Usd response header (gaents), else usage.cost in the body (OpenRouter),
     else None (the endpoint did not say). Every call, delivered or not, is appended to the spend log.
-  - spent_usd(): sum of the reported cost in the spend log, used by run.py's --max-usd guard.
+  - spent_usd(): sum of the reported cost in the spend log; run.py's --max-usd guard counts the calls logged since it started.
   - cluster_bootstrap(): percentile bootstrap that resamples whole clusters (documents, source scripts), not items.
 
 Settings (environment):
@@ -12,7 +12,9 @@ Settings (environment):
   GAENTS_API_KEY    the bearer key for that URL (never written anywhere by this code)
   GAENTS_EVALS_RUNS where raw call logs and the spend log go (default ./runs in the repo; ignored by git)
 """
+import argparse
 import json
+import math
 import os
 import pathlib
 import random
@@ -55,12 +57,18 @@ def load_key(key_env="GAENTS_API_KEY"):
     return k
 
 
-def spent_usd(task=None):
+def logged_calls():
+    """How many calls the spend log holds now; pass it to spent_usd(skip=) to count only what comes after."""
+    p = spend_log()
+    return len(p.read_text().splitlines()) if p.exists() else 0
+
+
+def spent_usd(task=None, skip=0):
     p = spend_log()
     if not p.exists():
         return 0.0
     tot = 0.0
-    for line in p.read_text().splitlines():
+    for line in p.read_text().splitlines()[skip:]:
         r = json.loads(line)
         if task is None or r.get("task") == task:
             tot += r.get("cost_usd") or 0.0
@@ -72,15 +80,44 @@ def _log(row):
         f.write(json.dumps(row) + "\n")
 
 
+def number(v):
+    """v as a finite number >= 0, or None. Costs and waits come from the endpoint, so they can hold anything."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return f if math.isfinite(f) and f >= 0 else None
+
+
+def positive_int(text):
+    """argparse type: a whole number of 1 or more."""
+    try:
+        n = int(text)
+    except ValueError:
+        n = 0
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a whole number of 1 or more")
+    return n
+
+
 def reported_cost(headers, data):
-    """(cost_usd or None, source or None) from the response: header first, then the body's usage.cost."""
-    h = headers.get("X-Price-Charged-Usd") if headers else None
-    if h not in (None, ""):
-        return float(h), "X-Price-Charged-Usd header"
+    """(cost_usd or None, source or None) from the response: header first, then the body's usage.cost. A value that is not a
+    finite number >= 0 counts as not reported."""
+    h = number(headers.get("X-Price-Charged-Usd")) if headers else None
+    if h is not None:
+        return h, "X-Price-Charged-Usd header"
     usage = data.get("usage") if isinstance(data, dict) else None
-    if isinstance(usage, dict) and isinstance(usage.get("cost"), (int, float)):
-        return float(usage["cost"]), "usage.cost in the response body"
-    return None, None
+    cost = number(usage.get("cost")) if isinstance(usage, dict) else None
+    return (cost, "usage.cost in the response body") if cost is not None else (None, None)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: urllib would re-send the Authorization header to whatever host the redirect names."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
 
 
 def _post(url, key, payload, timeout):
@@ -89,7 +126,7 @@ def _post(url, key, payload, timeout):
                                           "User-Agent": USER_AGENT})
     t0 = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _OPENER.open(req, timeout=timeout) as r:
             st, h, raw = r.status, r.headers, r.read()
     except urllib.error.HTTPError as e:
         st, h, raw = e.code, e.headers, e.read()
@@ -120,8 +157,8 @@ def call_chat(key, task, model, messages, max_tokens, temperature=0, timeout=600
                     "usage": data.get("usage"), "model_reported": data.get("model"), "provider": data.get("provider"),
                     "latency_ms": ms, "error": None}
         if st in (429, 500, 502, 503, 504, 0) and not cost and attempt < retries:
-            ra = (h.get("Retry-After") if h else None) or "2"
-            time.sleep(min(60, float(ra) if str(ra).replace(".", "").isdigit() else 2))
+            ra = number(h.get("Retry-After")) if h else None
+            time.sleep(min(60, 2 if ra is None else ra))
             continue
         return {"status": st, "text": "", "cost_usd": cost, "cost_source": source, "proof": proof, "usage": None,
                 "model_reported": None, "provider": None, "latency_ms": ms, "error": json.dumps(data)[:300]}
@@ -132,8 +169,8 @@ def call_job(key, task, slug, params, timeout=1800, base=None):
     latency_ms, error). Cost = X-Price-Charged-Usd header, else the body's charged_usd."""
     st, h, data, ms = _post(base_url(base) + "/v1/jobs/" + slug, key, params, timeout)
     cost, source = reported_cost(h, data)
-    if cost is None and isinstance(data, dict) and isinstance(data.get("charged_usd"), (int, float)):
-        cost, source = float(data["charged_usd"]), "charged_usd in the response body"
+    if cost is None and isinstance(data, dict) and number(data.get("charged_usd")) is not None:
+        cost, source = number(data["charged_usd"]), "charged_usd in the response body"
     proof = h.get("X-Proof") if h else None
     _log({"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "task": task, "model": "job:" + slug, "status": st,
           "cost_usd": cost, "cost_source": source, "proof": proof, "latency_ms": ms, "attempt": 0})

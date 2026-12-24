@@ -48,13 +48,16 @@ def fetch(name):
     src = SOURCES[name]
     CACHE.mkdir(parents=True, exist_ok=True)
     p = CACHE / name
-    if not p.exists():
-        req = urllib.request.Request(src["url"], headers={"User-Agent": "gaents-evals/0.1"})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            p.write_bytes(r.read())
-    b = p.read_bytes()
+    if p.exists():
+        b = p.read_bytes()
+        if sha256(b) == src["sha256"]:
+            return b                        # anything else in the cache (e.g. a cut-off download) is fetched again
+    req = urllib.request.Request(src["url"], headers={"User-Agent": "gaents-evals/0.1"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        b = r.read()
     if sha256(b) != src["sha256"]:
-        raise SystemExit(f"sha256 mismatch for {src['url']}: got {sha256(b)}, want {src['sha256']}")
+        raise SystemExit(f"sha256 mismatch for {src['url']}: got {sha256(b)}, want {src['sha256']}; nothing cached, run again")
+    p.write_bytes(b)
     return b
 
 

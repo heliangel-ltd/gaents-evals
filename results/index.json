@@ -1513,7 +1513,7 @@
      "note": "measured outside the gaents gateway, scored with this scorer; best of 3 configs tried on these clips (selected on the test set)",
      "source": "measured rows re-scored",
      "result_file": "results/transcription-h2h15/2026-11-21-cf_workers_ai_turbo_vad_nocond.json",
-     "result_sha256": "0ed0dd7b6d20fa85ec60be41e75df4c6269e211b84ab31b3e935ccfbb03df46b"
+     "result_sha256": "4bc358c9f7b1d76622b75c7b928648045085accac9848d21ed6cc5f9a193063f"
     },
     {
      "task": "transcription-h2h15",
@@ -1538,7 +1538,7 @@
      "note": "measured outside the gaents gateway, scored with this scorer",
      "source": "measured rows re-scored",
      "result_file": "results/transcription-h2h15/2026-11-21-franken_whisper_native_turbo.json",
-     "result_sha256": "ef260a56a361cf4375387d93646e0fbb6e2cfc686a8aa3d36dacd859766a73bd"
+     "result_sha256": "ca1cbd8c3ba85a8d007965ad4066fd127a1334f19a29c07f8a08f37be4c52014"
     },
     {
      "task": "transcription-h2h15",
@@ -1563,7 +1563,7 @@
      "note": "measured outside the gaents gateway, scored with this scorer",
      "source": "measured rows re-scored",
      "result_file": "results/transcription-h2h15/2026-11-21-cf_workers_ai_turbo_vad.json",
-     "result_sha256": "58cca2b912a5390bbab11fb2bec3141a49ccee3be5ad4ca367c5c887fbbb14ea"
+     "result_sha256": "b13735ee9f3ed52abcb4f0056676c5fc1e8a64f1da7f30369809f05a375de663"
     },
     {
      "task": "transcription-h2h15",
@@ -1588,7 +1588,7 @@
      "note": "measured outside the gaents gateway, scored with this scorer",
      "source": "measured rows re-scored",
      "result_file": "results/transcription-h2h15/2026-11-21-cf_workers_ai_turbo.json",
-     "result_sha256": "971de87012db1885ae488c0f76b19522862a619f4b3f2283c1e25eb7487c1de0"
+     "result_sha256": "0c4dd9765122fae3e97f3bf009c81f25e331130177d1d9e6b2cd7fff1076def2"
     }
    ]
   }

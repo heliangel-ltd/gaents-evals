@@ -29,7 +29,7 @@
  "cost_usd_total": 0.006591,
  "cost_per_audio_min_usd": 0.0005,
  "cost_per_correct_usd": 3.45e-06,
- "correct_unit": "correctly transcribed reference word",
+ "correct_unit": "reference words minus all errors (insertions included)",
  "per_clip": {
   "clean_tts_a": {
    "errors": 10,

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Paired comparison: WER(arm) - WER(best) on the same 15 clips, 95% percentile bootstrap over the 7 clusters (2,000
 resamples, seed 20261121, the same resample for both arms). Stdlib only: reads the per_clip counts in the result files.
+Two result files with the same arm and date are both compared, each named "<arm> [<file name>]".
 
   python3 -I paired.py [--date 2026-11-21]     -> results/transcription-h2h15/paired-<date>.json
 """
@@ -41,15 +42,19 @@ def paired(runs, cluster, b=2000, seed=20261121):
     return out
 
 
+def load_runs(files):
+    """{arm: per_clip}; an arm that appears in more than one file gets one entry per file, so no run is dropped."""
+    docs = [(f, json.loads(f.read_text())) for f in files]
+    arms = [r["arm"] for _, r in docs]
+    return {r["arm"] if arms.count(r["arm"]) == 1 else f"{r['arm']} [{f.stem}]": r["per_clip"] for f, r in docs}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default="2026-11-21")
     a = ap.parse_args()
     cluster = {r["id"]: r["cluster"] for r in (json.loads(l) for l in (HERE / "inputs.jsonl").read_text().splitlines() if l.strip())}
-    runs = {}
-    for f in sorted(RESULTS.glob(f"{a.date}-*.json")):
-        r = json.loads(f.read_text())
-        runs[r["arm"]] = r["per_clip"]
+    runs = load_runs(sorted(RESULTS.glob(f"{a.date}-*.json")))
     out = {**paired(runs, cluster), "date": a.date}
     (RESULTS / f"paired-{a.date}.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out["vs"]))

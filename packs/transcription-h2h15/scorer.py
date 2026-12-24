@@ -41,10 +41,10 @@ def score_clip(cid, text):
     ref = norm(c["reference"], c["language"])
     n_ref = len(ref.split())
     if not text:
-        return {"errors": n_ref, "ref_words": n_ref, "wer": 1.0}
+        return {"errors": n_ref, "ref_words": n_ref, "hits": 0, "wer": 1.0}
     o = jiwer.process_words(ref, norm(text, c["language"]))
     e = o.substitutions + o.deletions + o.insertions
-    return {"errors": e, "ref_words": n_ref, "wer": round(e / n_ref, 4)}
+    return {"errors": e, "ref_words": n_ref, "hits": o.hits, "wer": round(e / n_ref, 4)}
 
 
 def pooled_of(rows):
@@ -53,7 +53,7 @@ def pooled_of(rows):
 
 
 def summarise(per, meta):
-    """per: list of dicts id, errors, ref_words, cost_usd. meta: arm, date, route, served_host, cost_kind, source, note."""
+    """per: list of dicts id, errors, ref_words, hits (reference words transcribed correctly), cost_usd. meta: arm, date, route, served_host, cost_kind, source, note."""
     by_cl = {}
     for r in per:
         by_cl.setdefault(INPUTS[r["id"]]["cluster"], []).append(r)
@@ -62,7 +62,7 @@ def summarise(per, meta):
     sub = lambda f: [r for r in per if f(INPUTS[r["id"]])]  # noqa: E731
     cost = [r.get("cost_usd") for r in per]
     cost_total = round(sum(cost), 6) if all(c is not None for c in cost) else None
-    correct = sum(max(0, r["ref_words"] - r["errors"]) for r in per)
+    correct = sum(r["hits"] for r in per)       # not ref_words - errors: an inserted word does not make a correct one wrong
     audio_min = sum(INPUTS[r["id"]]["seconds"] for r in per) / 60
     return {
         "schema": "gaents-evals-result/1", "task": TASK, "date": meta.get("date"), "arm": meta.get("arm"),
@@ -71,7 +71,9 @@ def summarise(per, meta):
         "score": round(pooled_of(per), 4),
         "ci95": list(cluster_bootstrap(clusters, flat)),
         "ci_method": "percentile bootstrap, 2000 resamples of whole clusters (7 source scripts/poems/speakers), seed 20261121",
-        "n_items": len(per), "n_runs": 1, "complete": len(per) == len(INPUTS), "partial": len(per) < len(INPUTS),
+        "n_items": len(per), "n_runs": 1, "n_failed": meta.get("n_failed", 0),
+        "complete": len(per) == len(INPUTS) and not meta.get("n_failed"),
+        "partial": len(per) < len(INPUTS) or bool(meta.get("n_failed")),
         "cost_per_1k_items_usd": round(cost_total / len(per) * 1000, 6) if cost_total is not None and per else None,
         "cost_kind": meta.get("cost_kind"), "source": meta.get("source"), "note": meta.get("note"),
         "label": meta.get("label"),
@@ -96,6 +98,7 @@ def score_raw(raw_path):
         it = items.get(cid, {})
         per.append({"id": cid, **score_clip(cid, it.get("text")), "cost_usd": it.get("cost_usd")})
     out = summarise(per, {"arm": meta.get("model"), "date": meta.get("date"), "route": meta.get("route"),
+                          "n_failed": sum(1 for cid in INPUTS if items.get(cid, {}).get("status") != 200),
                           "cost_kind": "reported by the endpoint (X-Price-Charged-Usd)", "source": "run.py + scorer.py"})
     RESULTS.mkdir(parents=True, exist_ok=True)
     dest = RESULTS / (raw_path.stem + ".json")

@@ -34,7 +34,8 @@ GAENTS_BASE_URL=https://openrouter.ai/api/v1 GAENTS_API_KEY=<key> python3 -I run
 - A reply that can't be parsed is **not retried**, because a retry would select on the test. Its sentences score as
   "no entities found".
 - Cost is what the endpoint reports: the `X-Price-Charged-Usd` header, else `usage.cost` in the body; if it reports
-  neither, the cost is null. `--max-usd` (default 1.0) stops the run before the next call once the cap is reached.
+  neither, the cost is null and the cap below cannot work. `--max-usd` (default 1.0) is per run: no new call starts once the
+  run's reported cost reaches it, and up to `--workers` (default 4) calls already in flight still finish.
 - `--n 80` runs the first 80 sentences only; such a run is marked partial.
 
 ## CI method

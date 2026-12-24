@@ -9,7 +9,8 @@ to <base>/v1/chat/completions (temperature 0, the fixed prompt below), maps each
 span, writes the raw log to runs/ner-conll2003/<date>-<model>.jsonl (one meta row, one row per call, one row per sentence;
 not committed) and then scorer.py writes results/ner-conll2003/<date>-<model>.json.
 
-Stops before a call once the cost reported for this task (spend log) reaches --max-usd. Cost is what the endpoint reports
+Stops before a call once the cost reported for this task since the run started (spend log) reaches --max-usd; up to --workers
+calls already in flight still finish. Cost is what the endpoint reports
 (X-Price-Charged-Usd header, or usage.cost); an endpoint that reports nothing gives cost null, never an estimate.
 Unparseable replies are NOT retried (a retry would select on the test); they score as "no entities".
 """
@@ -28,7 +29,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent))
 import data  # noqa: E402
 import scorer  # noqa: E402
-from gaents_evals.common import base_url, call_chat, load_key, runs_dir, spent_usd  # noqa: E402
+from gaents_evals.common import base_url, call_chat, load_key, logged_calls, positive_int, runs_dir, spent_usd  # noqa: E402
 
 TASK = "ner-conll2003"
 PROMPT = """Tag the named entities in each numbered sentence, following the CoNLL-2003 guidelines.
@@ -97,11 +98,11 @@ def main():
     ap.add_argument("--base-url", help="OpenAI-compatible base URL (default: env GAENTS_BASE_URL, else https://api.gaents.com)")
     ap.add_argument("--key-env", default="GAENTS_API_KEY", help="name of the env variable holding the bearer key")
     ap.add_argument("--served-host", help="who served the model, for the results table (default: the base URL's host)")
-    ap.add_argument("--n", type=int, default=None, help="first N rows of inputs.jsonl (default all; a subset is marked partial)")
-    ap.add_argument("--batch", type=int, default=10)
-    ap.add_argument("--max-tokens", type=int, default=4096)
-    ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--max-usd", type=float, default=1.0, help="stop when this task's reported cost reaches this")
+    ap.add_argument("--n", type=positive_int, default=None, help="first N rows of inputs.jsonl (default all; a subset is marked partial)")
+    ap.add_argument("--batch", type=positive_int, default=10)
+    ap.add_argument("--max-tokens", type=positive_int, default=4096)
+    ap.add_argument("--workers", type=positive_int, default=4)
+    ap.add_argument("--max-usd", type=float, default=1.0, help="stop when this run's reported cost reaches this")
     a = ap.parse_args()
     key = load_key(a.key_env)
     base = base_url(a.base_url)
@@ -126,9 +127,11 @@ def main():
             "batch_size": a.batch, "max_tokens": a.max_tokens, "temperature": 0, "prompt_sha256": PROMPT_SHA256,
             "route": host, "served_host": a.served_host}
 
+    earlier = logged_calls()                # the spend log keeps every past run; the cap is for this one
+
     def one(bi):
         b = batches[bi]
-        if spent_usd(TASK) >= a.max_usd:
+        if spent_usd(TASK, skip=earlier) >= a.max_usd:
             return bi, {"status": "skipped_budget", "cost_usd": 0}, None
         body = PROMPT + "\n".join(f"{k + 1}. {' '.join(it['tokens'])}" for k, it in enumerate(b))
         res = call_chat(key, TASK, a.model, [{"role": "user", "content": body}], a.max_tokens, base=base)
